@@ -35,7 +35,8 @@ Hodně lidí chce jíst zdravě, ale v praxi narazí na tohle:
 - **Neřeší jen čísla, ale konkrétní jídla.** Rozdělí příjem na snídani, oběd, večeři a svačinu a k nim navrhne recepty a porce.
 - **Uvaříš z toho, co máš doma.** Zadáš, co je v ledničce, a appka ukáže, co z toho jde uvařit a co dokoupit.
 - **Nákupní seznam se sestaví sám** a vezmeš si ho do obchodu v mobilu.
-- **Zdarma, bez registrace a bez reklam.** Údaje zůstávají jen v tvém prohlížeči, nikam se neposílají.
+- **Zdarma, bez reklam a účet je nepovinný.** Bez účtu zůstávají údaje jen v tvém prohlížeči. S účtem (kód z e-mailu) je máš v mobilu i v počítači.
+- **Vaříš do Hrnce.** Za každé uvařené jídlo přibude surovina a plný hrnec odemkne nový recept.
 - **Funguje jako appka v mobilu.** Přes „Přidat na plochu“ ji máš po ruce bez stahování z obchodu s aplikacemi.
 
 ## Niky's Kitchen – jak to spolu souvisí
@@ -54,22 +55,29 @@ Appka bude časem přímo součástí webu. Už teď si bere recepty a články 
 
 ## Co appka umí
 
-- **Profil** – z věku, váhy, výšky, pohybu a cíle (zhubnout / udržet / nabrat) spočítá denní příjem v kcal (rovnice Mifflin-St Jeor, jen pro dospělé 18+, nikdy pod bazální metabolismus).
-- **Můj den** – rozdělí příjem na snídani, oběd, večeři a svačinu, navrhne recepty a počet porcí.
-- **Lednička** – podle surovin doma ukáže, co jde uvařit a co chybí.
-- **Recepty** – slané, sladké a nápoje, s hledáním.
-- **Nákup** – nákupní seznam z receptů, celého dne nebo ledničky.
-- Doporučí články z blogu podle cíle, pamatuje si údaje jen v tvém prohlížeči (localStorage, nic se neposílá na server) a jde přidat na plochu mobilu.
+- **Profil** – z věku, váhy, výšky, pohybu a cíle (zhubnout / udržet / nabrat) spočítá denní příjem v kcal (rovnice Mifflin-St Jeor, jen pro dospělé 18+, nikdy pod bazální metabolismus). Karta **Můj profil** s avatarem a kroužky „Dnes zatím“ (kcal, bílkoviny, voda v procentech). Sekce „Spočítej si příjem“, „Tvoje čísla“, „Moje kuchařka“ a „Účet“ jdou sbalit.
+- **Můj den** – rozdělí příjem na snídani, oběd, večeři a svačinu, navrhne recepty a počet porcí, „Mám uvařeno“, sklenice vody na kliknutí, pohled na týden a měsíc. Recepty se otevírají na webu v nové záložce.
+- **Lednička** – podle surovin doma ukáže, co jde uvařit a co chybí (chybějící jedním klikem na nákup).
+- **Recepty** – slané, sladké a nápoje, s hledáním, filtry a oblíbenými.
+- **Nákup** – seznam z receptů, celého dne, ledničky nebo z webu (tlačítko „Přidat do nákupu“ u receptu), rozdělený podle skupin v obchodě, s odhadem ceny, tiskem, stažením a odkazy do e-shopů.
+- **Moje kuchařka (Hrnec)** – s účtem za každé uvařené jídlo jedna kreslená surovina, 5 surovin = plný hrnec a nový recept do sbírky.
+- **Účet (nepovinný)** – přihlášení 6místným kódem z e-mailu (Supabase v EU, e-maily přes Brevo), synchronizace mezi zařízeními, stažení dat, smazání účtu, souhlas s tipy e-mailem zvlášť.
+- **Zpětná vazba** – hvězdičky 1–5 a krátký vzkaz, jde poslat i bez účtu.
+- Doporučí články z blogu podle cíle a jde přidat na plochu mobilu.
 
 > Appka nenahrazuje lékařskou ani nutriční radu.
 
 ## Ukázky
 
-| Profil | Můj den | Lednička | Recepty |
-|---|---|---|---|
-| ![Profil: výběr avatara a výpočet denního příjmu](docs/ukazky/appka-profil.webp) | ![Můj den: rozdělení příjmu do jídel a návrh receptů](docs/ukazky/appka-den.webp) | ![Lednička: recepty podle surovin, které máš doma](docs/ukazky/appka-lednicka.webp) | ![Recepty: přehled s filtrem a hledáním](docs/ukazky/appka-recepty.webp) |
+| Můj profil | Můj den | Lednička |
+|---|---|---|
+| ![Můj profil: avatar, cíl a kroužky kcal, bílkoviny a voda v procentech](docs/ukazky/appka-profil.webp) | ![Můj den: rozdělení příjmu do jídel a návrh receptů](docs/ukazky/appka-den.webp) | ![Lednička: vybrané suroviny a recept, který z nich uvaříš](docs/ukazky/appka-lednicka.webp) |
 
-Vzhled je stejný jako na webu Niky's Kitchen: vlastní ikonky, maskot Tečka, avatar v profilu a mikroanimace. Při odškrtnutí položky v nákupu se nakreslí fajfka a text se přeškrtne:
+| Recepty | Nákup | Moje kuchařka (Hrnec) |
+|---|---|---|
+| ![Recepty: přehled s filtrem a hledáním](docs/ukazky/appka-recepty.webp) | ![Nákup: seznam podle skupin, odhad ceny, tisk a odkazy do e-shopů](docs/ukazky/appka-nakup.webp) | ![Hrnec: za každé uvařené jídlo jedna surovina, plný hrnec odemkne recept](docs/ukazky/appka-hrnec.webp) |
+
+Vzhled je stejný jako na webu Niky's Kitchen: novinový a komiksový styl, vlastní ikonky místo emoji, maskot Tečka v komiksových okénkách, avatar v profilu a mikroanimace. Při odškrtnutí položky v nákupu se nakreslí fajfka a text se přeškrtne:
 
 ![Animace: odškrtnutí položek v nákupním seznamu](docs/ukazky/animace-odskrtnuti.gif)
 ## Odkud se berou recepty
@@ -85,7 +93,7 @@ Recepty a články jsou uložené v **databázi PostgreSQL** projektu Niky's Kit
 
 ## Technologie
 
-HTML, CSS, čistý JavaScript (bez frameworků), `fetch` + JSON z databáze PostgreSQL, localStorage, PWA manifest, Docker + nginx.
+HTML, CSS, čistý JavaScript (bez frameworků), `fetch` + JSON z databáze PostgreSQL, localStorage, PWA manifest, Docker + nginx. Nepovinné účty přes Supabase (EU): přihlášení kódem z e-mailu, data chrání Row Level Security, SQL je v `supabase/` (`ucty.sql` účty, `crm.sql` přehledy pro majitelku a evidence GDPR).
 
 ## Struktura
 
@@ -96,6 +104,7 @@ ikona.svg       ikona
 css/app.css     vzhled
 js/app.js       logika aplikace (+ načtení receptů z databáze přes web)
 js/data.js      záložní recepty a články, když se databáze nenačte
+supabase/       SQL pro účty (ucty.sql) a CRM (crm.sql) – spouští se v Supabase
 docs/ukazky/    screenshoty do README
 ```
 
@@ -116,5 +125,5 @@ Appka poběží na http://localhost:8080. Aby brala recepty z databáze, spusť 
 
 - skutečné kcal u všech receptů (doplňují se v databázi)
 - anglická verze
-- týdenní jídelníček se „sladkou tečkou“
+- uvítací e-maily a připomínka „nevaříš 14+ dní“ přes Brevo (jen se souhlasem)
 - appka jako součást nového webu
