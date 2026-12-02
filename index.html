@@ -10,7 +10,7 @@
     <link rel="icon" href="ikona.svg" type="image/svg+xml">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Bangers&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
     <!-- ?v= = číslo verze: po každé úpravě ho změň, ať si prohlížeč stáhne nové soubory místo staré kopie -->
-    <link rel="stylesheet" href="css/app.css?v=2026-11-24l">
+    <link rel="stylesheet" href="css/app.css?v=2026-12-02a">
 </head>
 <body>
     <!-- Ikonky, avatary a nová Tečka (fáze B) – stejné jako na webu -->
@@ -317,51 +317,53 @@
                     <svg class="title-icon" aria-hidden="true"><use href="#i-recepty"/></svg><span class="sekce-nazev" id="cookbook-title">Moje kuchařka<small class="sekce-hint" id="hint-kucharka">razítka za uvařená jídla</small></span>
                     <span class="cookbook-count" id="cookbook-count">0 razítek</span>
                 </summary>
+                <!-- HRNEC: za každé uvařené jídlo jedna surovina; 5 surovin = plný hrnec = odměna (recept do sbírky, Tečka se mění) -->
+                <div class="pot-wrap">
+                    <div class="pot" aria-hidden="true">
+                        <svg class="pot-svg" viewBox="0 0 200 150"><path d="M20 55h160l-10 70a20 20 0 0 1-20 17H50a20 20 0 0 1-20-17z" fill="#5e7769" stroke="#1f1d1a" stroke-width="5" stroke-linejoin="round"/><path d="M8 55h184" stroke="#1f1d1a" stroke-width="7" stroke-linecap="round"/><path d="M20 70H6M180 70h14" stroke="#1f1d1a" stroke-width="7" stroke-linecap="round"/><path d="M55 95c10 8 25 8 35 0" fill="none" stroke="#1f1d1a" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="80" r="5" fill="#1f1d1a"/><circle cx="83" cy="80" r="5" fill="#1f1d1a"/></svg>
+                        <ul class="pot-slots" id="pot-slots"></ul>
+                    </div>
+                    <div class="pot-text">
+                        <p class="pot-count" id="pot-count"></p>
+                        <p class="app-bubble cookbook-bubble" id="cookbook-bubble"></p>
+                    </div>
+                </div>
+                <p id="cookbook-login" hidden>
+                    <a class="btn btn--primary btn--small" href="#account">Přihlásit se a vařit do hrnce</a>
+                </p>
+
+                <!-- Sbírka: recepty odemčené plným hrncem -->
+                <div class="sbirka" id="sbirka-wrap" hidden>
+                    <h3>Tvoje sbírka receptů</h3>
+                    <ul class="sbirka-list" id="sbirka"></ul>
+                </div>
+
+                <!-- Tečka podle počtu plných hrnců -->
                 <div class="cookbook-tecka">
                     <img id="cookbook-img" src="" alt="" width="96" height="96" hidden>
                     <svg id="cookbook-svg" class="cookbook-svg" aria-hidden="true"><use href="#t-nova"/></svg>
-                    <p class="app-bubble cookbook-bubble" id="cookbook-bubble"></p>
+                    <p class="cookbook-tecka-text" id="cookbook-tecka-text"></p>
                 </div>
-                <p id="cookbook-login" hidden>
-                    <a class="btn btn--primary btn--small" href="#account">Přihlásit se a sbírat razítka</a>
-                </p>
-                <ul class="stamps" id="stamps" aria-label="Získaná razítka"></ul>
-                <!-- Jak sbírat razítka – aby bylo jasné, kde a za co -->
+
+                <!-- Jak to funguje – jen 2 kroky -->
                 <div class="stamps-howto">
-                    <h3>Jak sbírat razítka – ve 4 krocích</h3>
+                    <h3>Jak to funguje</h3>
                     <ol class="howto-steps">
                         <li>
                             <span class="howto-num" aria-hidden="true">1</span>
                             <svg class="howto-icon" aria-hidden="true"><use href="#i-vari"/></svg>
-                            <span class="howto-text"><strong>Uvař jídlo z plánu</strong>V Můj den klikni u jídla na „Mám uvařeno“.</span>
-                            <span class="howto-odmena">+1 razítko</span>
+                            <span class="howto-text"><strong>Uvař jídlo z dnešního plánu</strong>V Můj den klikni u jídla na „Mám uvařeno“.</span>
+                            <span class="howto-odmena">surovina do hrnce</span>
                         </li>
                         <li>
                             <span class="howto-num" aria-hidden="true">2</span>
-                            <svg class="howto-icon" aria-hidden="true"><use href="#i-den"/></svg>
-                            <span class="howto-text"><strong>Uvař celý den</strong>Všechna jídla jednoho dne.</span>
-                            <span class="howto-odmena">+1 navíc</span>
-                        </li>
-                        <li>
-                            <span class="howto-num" aria-hidden="true">3</span>
-                            <svg class="howto-icon" aria-hidden="true"><use href="#i-tyden"/></svg>
-                            <span class="howto-text"><strong>Vydrž týden</strong>Stačí 5 dní ze 7 – nikdo není dokonalý.</span>
-                            <span class="howto-odmena howto-odmena--velke">velké razítko</span>
-                        </li>
-                        <li>
-                            <span class="howto-num" aria-hidden="true">4</span>
-                            <svg class="howto-icon" aria-hidden="true"><use href="#i-zmena"/></svg>
-                            <span class="howto-text"><strong>Splň malou změnu týdne</strong>Zelená karta nahoře v Můj den.</span>
-                            <span class="howto-odmena">+1 razítko</span>
+                            <svg class="howto-icon" aria-hidden="true"><use href="#i-recepty"/></svg>
+                            <span class="howto-text"><strong>Naplň hrnec 5 surovinami</strong>Odemkneš recept do sbírky a Tečka se promění.</span>
+                            <span class="howto-odmena howto-odmena--velke">nový recept</span>
                         </li>
                     </ol>
-                    <p class="howto-goals-title">Tečka se za razítka proměňuje:</p>
-                    <ul class="howto-goals">
-                        <li><b>5</b> vaří</li>
-                        <li><b>15</b> slaví</li>
-                        <li><b>30</b> je z ní dort</li>
-                    </ul>
-                    <button type="button" class="btn btn--primary btn--small" data-action="go-day">Jít do Můj den →</button>
+                    <p class="howto-goals-title">Tečka se proměňuje: <b>1 hrnec</b> vaří · <b>3 hrnce</b> slaví · <b>6 hrnců</b> je z ní dort</p>
+                    <button type="button" class="btn btn--primary btn--small" data-action="go-day">Jít vařit do Můj den →</button>
                 </div>
             </details>
 
@@ -635,7 +637,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="js/data.js?v=2026-11-24l"></script>
-    <script src="js/app.js?v=2026-11-24l"></script>
+    <script src="js/data.js?v=2026-12-02a"></script>
+    <script src="js/app.js?v=2026-12-02a"></script>
 </body>
 </html>

@@ -1011,6 +1011,28 @@ button.glass:focus-visible { outline: 3px solid var(--primary); outline-offset: 
     body.tisk-nakupu { background: #fff; }
 }
 
+/* ===== Hrnec: 5 míst na suroviny, sbírka odemčených receptů ===== */
+.pot-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.pot { position: relative; width: 230px; flex: none; }
+.pot-svg { width: 100%; height: auto; display: block; }
+.pot-slots { position: absolute; left: 0; right: 0; top: -10px; list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 4px; }
+.pot-slot { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fffaf0; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); animation: do-hrnce .4s cubic-bezier(.3, 1.6, .6, 1); }
+.pot-slot svg { width: 30px; height: 30px; }
+.pot-slot.is-empty { background: transparent; border-style: dashed; box-shadow: none; animation: none; }
+.pot-slot:nth-child(2n) { transform: translateY(6px); }
+@keyframes do-hrnce { from { transform: translateY(-30px) scale(.6); opacity: 0; } }
+.pot-text { flex: 1 1 12rem; display: grid; gap: 8px; }
+.pot-count { margin: 0; font-weight: 800; font-size: 1.15rem; }
+.sbirka { margin: 6px 0 14px; }
+.sbirka h3 { margin: 0 0 8px; font-size: 1rem; }
+.sbirka-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.sbirka-item { display: flex; align-items: center; gap: 8px; background: #fffaf0; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 8px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: .85rem; box-shadow: 2px 2px 0 var(--ink); }
+.sbirka-foto { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--ink); flex: none; background: #fff; }
+.sbirka-foto--ikona { display: grid; place-items: center; }
+.sbirka-foto--ikona svg { width: 22px; height: 22px; color: var(--primary); }
+.cookbook-tecka-text { margin: 0; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .pot-slot { animation: none; } }
+
 /* Dnes zatím: ukazatel splnění a doporučení v dlaždicích profilu */
 .me-stats-title { margin: 0 0 6px; font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
 .me-stats li { align-content: start; }

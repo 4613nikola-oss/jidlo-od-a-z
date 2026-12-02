@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const SUPABASE_KEY = "sb_publishable_0s7suU4_pLplPbkUHviBZg_RZ3kI_g2";
     const SUPABASE_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm";
     // Co se ukládá do účtu (pití po dnech ne – stačí v telefonu)
-    const SYNC_KEYS = ["profile", "day", "fridge", "shop", "fav", "view", "swaps", "stamps", "change-skip", "snedeno"];
+    const SYNC_KEYS = ["profile", "day", "fridge", "shop", "fav", "view", "swaps", "stamps", "change-skip", "snedeno", "sbirka"];
     const cloud = { sb: null, user: null, timer: null };
 
     // Kontrola hned při spuštění, ať se to člověk dozví dřív, než něco vyplní
@@ -121,6 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
         changeSkip: store.get("change-skip", ""), // týden, kdy malou změnu přeskočil (pondělí jako text)
         water: store.get("water", {}),         // vypité sklenice podle dne { "2026-11-23": 5 }
         snedeno: store.get("snedeno", {}),     // snědená jídla dne { "2026-11-24": ["snidane", "obed"] } – jen dnešek
+        sbirka: store.get("sbirka", []),       // recepty odemčené plným hrncem (id)
         filter: "vse"
     };
 
@@ -255,11 +256,9 @@ document.addEventListener("DOMContentLoaded", function () {
             ? `${cilNazvy[p.goal] || "Normal"} · ${p.age} let · ${fmt(p.weight)} kg – klikni a uprav`
             : "věk, váha, cíl a jídelníček – zabere minutu";
         if (p) $("#hint-cisla").textContent = `cíl ${fmt(calculate(p).target)} kcal denně`;
-        const n = state.stamps.length;
-        $("#hint-kucharka").textContent = !muzeRazitka() ? "razítka sbíráš s účtem"
-            : n < 5 ? `ještě ${5 - n} a Tečka začne vařit`
-            : n < 15 ? `ještě ${15 - n} a Tečka bude slavit`
-            : n < 30 ? `ještě ${30 - n} a z Tečky je dort` : "Tečka je dort – paráda!";
+        const hs = hrnecStav();
+        $("#hint-kucharka").textContent = !muzeRazitka() ? "hrnec se surovinami – s účtem"
+            : `v hrnci ${hs.vHrnci} z ${HRNEC} · sbírka: ${state.sbirka.length} ${state.sbirka.length === 1 ? "recept" : state.sbirka.length >= 2 && state.sbirka.length <= 4 ? "recepty" : "receptů"}`;
         $("#account-hint").textContent = cloud.user ? "Přihlášeno ✓ – data máš na všech zařízeních" : "Bez účtu – přihlas se a máš data všude";
         // výběr avatara: bez profilu je ve formuláři, s profilem pod tužkou v kartě Můj profil
         const avatarPole = $("#avatar-fieldset");
@@ -653,34 +652,76 @@ document.addEventListener("DOMContentLoaded", function () {
     const razitekText = (n) => `${n} ${n === 1 ? "razítko" : n >= 2 && n <= 4 ? "razítka" : "razítek"}`;
 
     // Tečka se mění podle počtu razítek: 5 = vaří, 15 = slaví, 30 = dort
+    /* ---- HRNEC: za uvařené jídlo surovina, 5 surovin = plný hrnec = recept do sbírky ---- */
+    const HRNEC = 5;
+    const NAZVY_SUROVIN = {
+        "s-vejce": "vejce", "s-jablko": "jablko", "s-banan": "banán", "s-mrkev": "mrkev", "s-rajce": "rajče", "s-syr": "sýr",
+        "s-mleko": "mléko", "s-chleb": "chléb", "s-ryba": "ryba", "s-kure": "kuře", "s-avokado": "avokádo", "s-jahoda": "jahody",
+        "s-brokolice": "brokolice", "s-citron": "citron", "s-listy": "lístky", "s-fazole": "luštěniny", "s-orech": "ořechy",
+        "s-zrni": "zrníčka", "s-okurka": "okurka"
+    };
+    const suroviny = () => state.stamps.filter((s) => s.typ === "recept"); // každé uvařené jídlo = surovina
+    const hrnecStav = () => {
+        const n = suroviny().length;
+        return { n, plnych: Math.floor(n / HRNEC), vHrnci: n % HRNEC };
+    };
+    const hrnceText = (k) => `${k} ${k === 1 ? "plný hrnec" : k >= 2 && k <= 4 ? "plné hrnce" : "plných hrnců"}`;
+
+    // plný hrnec → odemkne recept, který ještě nemáš ve sbírce ani jsi ho nevařil/a (přednostně s fotkou)
+    function odemkniRecept() {
+        const uvarene = new Set(suroviny().map((s) => s.popis));
+        const kandidati = RECEPTY.filter((r) => !state.sbirka.includes(r.id) && !uvarene.has(r.nazev));
+        const pool = kandidati.filter((r) => r.obrazek).length ? kandidati.filter((r) => r.obrazek) : kandidati;
+        if (!pool.length) return null;
+        const r = pool[state.sbirka.length % pool.length];
+        state.sbirka.push(r.id);
+        store.set("sbirka", state.sbirka);
+        return r;
+    }
+
     function renderCookbook() {
-        const n = state.stamps.length;
         const zamceno = !muzeRazitka();
-        $("#cookbook-count").innerHTML = zamceno ? `<svg class="inline-icon" aria-hidden="true"><use href="#i-zamek"/></svg> s účtem` : razitekText(n);
+        const { plnych, vHrnci } = hrnecStav();
+        const vHrnciSuroviny = vHrnci ? suroviny().slice(-vHrnci) : [];
+
+        $("#cookbook-count").innerHTML = zamceno ? `<svg class="inline-icon" aria-hidden="true"><use href="#i-zamek"/></svg> s účtem` : hrnceText(plnych);
         $("#cookbook-count").classList.toggle("is-locked", zamceno);
-        $("#stamps").hidden = zamceno;
         $("#cookbook-login").hidden = !zamceno;
+
+        // 5 míst v hrnci: plná mají ilustraci suroviny
+        $("#pot-slots").innerHTML = Array.from({ length: HRNEC }, (_, i) => {
+            const s = vHrnciSuroviny[i];
+            if (!s) return `<li class="pot-slot is-empty"></li>`;
+            const ikona = ilustraceRazitka(s);
+            return `<li class="pot-slot" title="${esc((NAZVY_SUROVIN[ikona] || "surovina") + " – " + (s.popis || ""))}"><svg aria-hidden="true"><use href="#${ikona}"/></svg></li>`;
+        }).join("");
+        $("#pot-count").textContent = zamceno ? "Hrnec se plní s účtem" : `${vHrnci} z ${HRNEC} surovin`;
+
+        let text;
+        if (zamceno) text = "S účtem vaříš do hrnce: za každé jídlo jedna surovina. Plný hrnec = nový recept!";
+        else if (vHrnci === 0 && plnych === 0) text = "Uvař první jídlo z plánu a hodím do hrnce první surovinu!";
+        else if (vHrnci === 0) text = "Hrnec je prázdný a čeká. Uvař něco a jedeme znovu!";
+        else text = `Ještě ${HRNEC - vHrnci} ${HRNEC - vHrnci === 1 ? "surovina" : "suroviny"} a hrnec je plný!`;
+        $("#cookbook-bubble").textContent = text;
+
+        // sbírka odemčených receptů
+        const sbirka = state.sbirka.map((id) => RECEPTY.find((r) => r.id === id)).filter(Boolean);
+        $("#sbirka-wrap").hidden = !sbirka.length;
+        $("#sbirka").innerHTML = sbirka.map((r) => `<li><a ${odkazAttr(r)} class="sbirka-item">${fotoReceptu(r, "sbirka-foto")}<span>${esc(r.nazev)}</span></a></li>`).join("");
+
+        // Tečka podle počtu plných hrnců: 1 vaří, 3 slaví, 6 dort
         const img = $("#cookbook-img");
         const svg = $("#cookbook-svg");
-        let obrazek = null, symbol = "#t-nova", text;
-        if (zamceno) text = "S účtem tu sbíráš razítka za uvařená jídla. A já se za ně proměňuju!";
-        else if (n === 0) text = "Uvař první recept z Můj den a dostaneš první razítko!";
-        else if (n < 5) text = `Už ${razitekText(n)}! Ještě ${5 - n} a začnu vařit s tebou.`;
-        else if (n < 15) { obrazek = "img/tecka-vari.svg"; text = `${razitekText(n)}! Ještě ${15 - n} a budu slavit.`; }
-        else if (n < 30) { obrazek = "img/tecka-slavi.svg"; text = `${razitekText(n)}! Ještě ${30 - n} a proměním se v dort.`; }
-        else { symbol = "#t-nova-dort"; text = `${razitekText(n)}! Jsi kuchařská hvězda.`; }
+        let obrazek = null, symbol = "#t-nova", tText;
+        if (plnych >= 6) { symbol = "#t-nova-dort"; tText = `${hrnceText(plnych)} – jsem dort! Jsi kuchařská hvězda.`; }
+        else if (plnych >= 3) { obrazek = "img/tecka-slavi.svg"; tText = `${hrnceText(plnych)} – slavím! Ještě ${6 - plnych} a jsem dort.`; }
+        else if (plnych >= 1) { obrazek = "img/tecka-vari.svg"; tText = `${hrnceText(plnych)} – vařím s tebou! Ještě ${3 - plnych} a budu slavit.`; }
+        else tText = "První plný hrnec a začnu vařit s tebou.";
         img.hidden = !obrazek;
         svg.style.display = obrazek ? "none" : "";
         if (obrazek) img.src = obrazek;
         svg.querySelector("use").setAttribute("href", symbol);
-        $("#cookbook-bubble").textContent = text;
-
-        $("#stamps").innerHTML = state.stamps.map((s) => {
-            const r = RAZITKA[s.typ] || RAZITKA.recept;
-            const datum = s.datum.split("-").reverse().map(Number).slice(0, 2).join(". ") + ".";
-            const popis = `${r.nazev}${s.popis && s.typ === "recept" ? ": " + s.popis : ""}, ${datum}`;
-            return `<li class="stamp stamp--${s.typ}" title="${esc(popis)}"><svg aria-hidden="true"><use href="#${s.typ === "recept" ? ilustraceRazitka(s) : r.ikona}"/></svg><span class="sr-only">${esc(popis)}</span></li>`;
-        }).join("");
+        $("#cookbook-tecka-text").textContent = tText;
     }
 
     function renderChange() {
@@ -690,7 +731,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (card.hidden) return;
         $("#change-text").textContent = zmenaTydne();
         $("#change-actions").innerHTML = maRazitko("z-" + tyden)
-            ? `<p class="change-done">✓ Splněno – razítko máš v kuchařce.</p>`
+            ? `<p class="change-done">✓ Splněno – paráda!</p>`
             : `<button type="button" class="btn btn--primary btn--small" data-action="change-done">Splněno ✓</button>
                <button type="button" class="btn btn--ghost btn--small" data-action="change-skip">Tento týden ne</button>`;
     }
@@ -1064,18 +1105,23 @@ document.addEventListener("DOMContentLoaded", function () {
             const klic = `r-${dnes()}-${mealId}`;
             if (jeSnedeno(mealId)) {
                 prepniSnedeno(mealId, false);
-                if (maRazitko(klic)) { odeberRazitko(klic); zkontrolujDenATyden(); }
+                if (maRazitko(klic)) odeberRazitko(klic);
                 toast("Vráceno");
             } else {
                 prepniSnedeno(mealId, true);
                 if (muzeRazitka()) {
-                    pridejRazitko("recept", klic, btn.dataset.name, surovinaRazitka(RECEPTY.find((r) => r.id === btn.dataset.id)));
-                    const novy = zkontrolujDenATyden();
-                    toast(novy === "tyden" ? "Týden splněný! Velké razítko do kuchařky"
-                        : novy === "den" ? "Celý den splněný! Razítko navíc"
-                        : "Zapsáno a razítko do kuchařky!");
+                    const ikona = surovinaRazitka(RECEPTY.find((r) => r.id === btn.dataset.id));
+                    pridejRazitko("recept", klic, btn.dataset.name, ikona);
+                    const { vHrnci } = hrnecStav();
+                    if (vHrnci === 0) {
+                        // právě se naplnil hrnec
+                        const r = odemkniRecept();
+                        toast(r ? `Hrnec je plný! Nový recept do sbírky: ${r.nazev}` : "Hrnec je plný! Paráda!");
+                    } else {
+                        toast(`Do hrnce: ${NAZVY_SUROVIN[ikona] || "surovina"}! (${vHrnci}/${HRNEC})`);
+                    }
                 } else {
-                    toast("Zapsáno. S účtem bys za to dostal/a i razítko do kuchařky.");
+                    toast("Zapsáno. S účtem bys za to hodil/a surovinu do hrnce.");
                 }
             }
             renderDay();
@@ -1098,7 +1144,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (action === "change-done") {
             pridejRazitko("zmena", "z-" + tydenKey(), zmenaTydne());
-            toast("Paráda! Razítko za malou změnu");
+            toast("Paráda! Malá změna splněná");
             renderChange();
             renderCookbook();
         }
