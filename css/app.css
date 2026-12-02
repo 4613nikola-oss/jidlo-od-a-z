@@ -1011,6 +1011,19 @@ button.glass:focus-visible { outline: 3px solid var(--primary); outline-offset: 
     body.tisk-nakupu { background: #fff; }
 }
 
+/* ===== Souhlas s e-maily, zpětná vazba ===== */
+.consent-row { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; padding: 10px 12px; background: #fffaf0; border: 1.5px dashed var(--ink); border-radius: 10px; font-size: .9rem; cursor: pointer; }
+.consent-row input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--primary); }
+.feedback { margin-top: 20px; background-color: #f4ddd6; }
+.feedback-stars { display: flex; gap: 6px; margin: 6px 0 10px; }
+.feedback-star { width: 44px; height: 44px; font-size: 1.5rem; line-height: 1; cursor: pointer; color: #c9b8b0; background: #fff; border: 2px solid var(--ink); border-radius: 50%; transition: transform .1s; }
+.feedback-star.is-on { color: #a24e33; background: #fff8e6; }
+.feedback-star:hover { transform: scale(1.1); }
+.feedback-star:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+#feedback-text { width: 100%; font: inherit; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fffaf0; margin-bottom: 10px; resize: vertical; }
+.feedback-thanks { font-weight: 700; background: #d3e3c9; border: 2px dashed var(--ink); border-radius: 10px; padding: 10px 12px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .feedback-star:hover { transform: none; } }
+
 /* ===== Hrnec: 5 míst na suroviny, sbírka odemčených receptů ===== */
 .pot-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
 .pot { position: relative; width: 230px; flex: none; }

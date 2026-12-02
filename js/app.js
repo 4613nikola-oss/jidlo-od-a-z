@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const SUPABASE_KEY = "sb_publishable_0s7suU4_pLplPbkUHviBZg_RZ3kI_g2";
     const SUPABASE_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm";
     // Co se ukládá do účtu (pití po dnech ne – stačí v telefonu)
-    const SYNC_KEYS = ["profile", "day", "fridge", "shop", "fav", "view", "swaps", "stamps", "change-skip", "snedeno", "sbirka"];
+    const SYNC_KEYS = ["profile", "day", "fridge", "shop", "fav", "view", "swaps", "stamps", "change-skip", "snedeno", "sbirka", "emaily"];
     const cloud = { sb: null, user: null, timer: null };
 
     // Kontrola hned při spuštění, ať se to člověk dozví dřív, než něco vyplní
@@ -122,6 +122,7 @@ document.addEventListener("DOMContentLoaded", function () {
         water: store.get("water", {}),         // vypité sklenice podle dne { "2026-11-23": 5 }
         snedeno: store.get("snedeno", {}),     // snědená jídla dne { "2026-11-24": ["snidane", "obed"] } – jen dnešek
         sbirka: store.get("sbirka", []),       // recepty odemčené plným hrncem (id)
+        emaily: store.get("emaily", { souhlas: false }), // souhlas s tipy e-mailem (jen s účtem)
         filter: "vse"
     };
 
@@ -1366,10 +1367,17 @@ document.addEventListener("DOMContentLoaded", function () {
         else pouzijData(row.data);
     }
 
+    // Evidence GDPR: zápis události k účtu (souhlas, stažení dat). Když se nepovede, appka jede dál.
+    async function zapisGdpr(udalost) {
+        if (!cloud.user || !cloud.sb) return;
+        try { await cloud.sb.from("gdpr_udalosti").insert({ user_id: cloud.user.id, email: cloud.user.email, udalost }); } catch (e) { /* nic */ }
+    }
+
     function renderAccount() {
         $("#account-out").hidden = !!cloud.user;
         $("#account-in").hidden = !cloud.user;
         if (cloud.user) $("#account-email").textContent = cloud.user.email || "";
+        $("#emaily-souhlas").checked = !!(state.emaily && state.emaily.souhlas);
         renderProfileChip();
     }
 
@@ -1482,6 +1490,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const action = btn.dataset.action;
 
         if (action === "account-download") {
+            zapisGdpr("stazeni_dat");
             const obsah = JSON.stringify({ email: cloud.user && cloud.user.email, stazeno: new Date().toISOString(), data: snapshot() }, null, 2);
             const odkaz = document.createElement("a");
             odkaz.href = URL.createObjectURL(new Blob([obsah], { type: "application/json" }));
@@ -1527,6 +1536,46 @@ document.addEventListener("DOMContentLoaded", function () {
             await cloud.sb.auth.signOut();
             znovuFormular();
             toast("Účet je smazaný.");
+        }
+    });
+
+    // Souhlas s tipy e-mailem: uloží se do účtu a zapíše do evidence (kdy ano / kdy ne)
+    $("#emaily-souhlas").addEventListener("change", (e) => {
+        state.emaily = { souhlas: e.target.checked, kdy: new Date().toISOString() };
+        store.set("emaily", state.emaily);
+        zapisGdpr(e.target.checked ? "souhlas_emaily_ano" : "souhlas_emaily_ne");
+        toast(e.target.checked ? "Díky! Tipy ti budou chodit e-mailem." : "Hotovo, e-maily ti chodit nebudou.");
+    });
+
+    // Zpětná vazba: srdíčka 1–5 + komentář → Supabase (může i nepřihlášený)
+    let hodnoceni = 0;
+    $("#feedback-form").addEventListener("click", (e) => {
+        const h = e.target.closest(".feedback-star");
+        if (!h) return;
+        hodnoceni = Number(h.dataset.n);
+        document.querySelectorAll(".feedback-star").forEach((b) => {
+            const n = Number(b.dataset.n);
+            b.classList.toggle("is-on", n <= hodnoceni);
+            b.setAttribute("aria-checked", String(n === hodnoceni));
+        });
+    });
+    $("#feedback-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const chyba = $("#feedback-error");
+        if (!hodnoceni) { chyba.textContent = "Vyber prosím počet srdíček (1–5)."; return; }
+        chyba.textContent = "";
+        const tlacitko = e.target.querySelector("button[type='submit']");
+        tlacitko.disabled = true;
+        try {
+            const sb = await supabase();
+            const { error } = await sb.from("zpetna_vazba").insert({ hodnoceni, text: $("#feedback-text").value.trim().slice(0, 1000) || null });
+            if (error) throw error;
+            $("#feedback-form").hidden = true;
+            $("#feedback-thanks").hidden = false;
+        } catch (err) {
+            chyba.textContent = "Odeslání se nepovedlo. Zkus to prosím za chvíli.";
+        } finally {
+            tlacitko.disabled = false;
         }
     });
 

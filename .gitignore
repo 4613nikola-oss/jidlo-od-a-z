@@ -20,6 +20,7 @@ soukrome/
 *.sql
 # výjimka: struktura databáze účtů (bez dat a bez hesel)
 !supabase/ucty.sql
+!supabase/crm.sql
 *.db
 *.bak
 

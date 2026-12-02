@@ -10,7 +10,7 @@
     <link rel="icon" href="ikona.svg" type="image/svg+xml">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Bangers&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
     <!-- ?v= = číslo verze: po každé úpravě ho změň, ať si prohlížeč stáhne nové soubory místo staré kopie -->
-    <link rel="stylesheet" href="css/app.css?v=2026-12-02a">
+    <link rel="stylesheet" href="css/app.css?v=2026-12-02b">
 </head>
 <body>
     <!-- Ikonky, avatary a nová Tečka (fáze B) – stejné jako na webu -->
@@ -418,6 +418,11 @@
                 <div id="account-in" hidden>
                     <p>Přihlášení: <strong id="account-email"></strong></p>
                     <p class="sync-status" id="sync-status" role="status"></p>
+                    <!-- souhlas s e-maily je zvlášť – samotná registrace souhlas není -->
+                    <label class="consent-row">
+                        <input type="checkbox" id="emaily-souhlas">
+                        <span><strong>Chci tipy a připomínky e-mailem</strong> – zhruba jednou týdně recept nebo tip, zrušíš kdykoli tady.</span>
+                    </label>
                     <div class="account-actions">
                         <button type="button" class="btn btn--small btn--logout" data-action="account-logout">Odhlásit</button>
                     </div>
@@ -459,7 +464,7 @@
                         <div class="privacy-tile">
                             <svg aria-hidden="true"><use href="#i-stahnout"/></svg>
                             <h3>Tvoje práva</h3>
-                            <p>Data si kdykoli <strong>stáhneš</strong> nebo <strong>smažeš</strong> – ve Správě účtu.</p>
+                            <p>Data si kdykoli <strong>stáhneš</strong> nebo <strong>smažeš</strong> – ve Správě účtu. Kdy se tohle stalo (a kdy jsi dal/a nebo zrušil/a souhlas s e-maily), si zapisujeme jako evidenci podle GDPR.</p>
                         </div>
                         <div class="privacy-tile privacy-tile--wide">
                             <svg aria-hidden="true"><use href="#i-oblibene"/></svg>
@@ -470,6 +475,26 @@
                     <a class="btn btn--ghost btn--small privacy-more" href="https://4613nikola-oss.github.io/nikys-kitchen-web/cs/soukromi/" data-web-link="cs/soukromi/" target="_blank" rel="noopener">Celý text Ochrany soukromí ↗</a>
                 </details>
             </details>
+
+            <!-- Zpětná vazba: hodnocení 1–5 a komentář (může poslat kdokoli, čte jen Niky) -->
+            <section class="card feedback" aria-labelledby="feedback-title">
+                <h2 class="card-title" id="feedback-title"><svg class="title-icon" aria-hidden="true"><use href="#i-oblibene"/></svg>Jak se ti líbí appka?</h2>
+                <form id="feedback-form" novalidate>
+                    <div class="feedback-stars" role="radiogroup" aria-label="Hodnocení od 1 do 5">
+                        <button type="button" class="feedback-star" data-n="1" role="radio" aria-checked="false" aria-label="1 z 5">♥</button>
+                        <button type="button" class="feedback-star" data-n="2" role="radio" aria-checked="false" aria-label="2 z 5">♥</button>
+                        <button type="button" class="feedback-star" data-n="3" role="radio" aria-checked="false" aria-label="3 z 5">♥</button>
+                        <button type="button" class="feedback-star" data-n="4" role="radio" aria-checked="false" aria-label="4 z 5">♥</button>
+                        <button type="button" class="feedback-star" data-n="5" role="radio" aria-checked="false" aria-label="5 z 5">♥</button>
+                    </div>
+                    <label for="feedback-text" class="sr-only">Co bys vylepšil/a?</label>
+                    <textarea id="feedback-text" maxlength="1000" rows="3" placeholder="Co tě baví, co ti chybí, co bys vylepšil/a? (nepovinné)"></textarea>
+                    <button type="submit" class="btn btn--primary btn--small">Poslat</button>
+                    <p class="field-error" id="feedback-error" role="alert"></p>
+                    <p class="field-hint">Posíláš anonymně (u přihlášených se připojí účet). Čte to jen Niky.</p>
+                </form>
+                <p class="feedback-thanks" id="feedback-thanks" hidden>Díky moc! Každý názor čtu a appku podle něj vylepšuju.</p>
+            </section>
         </section>
 
         <!-- 2) MŮJ DEN -->
@@ -637,7 +662,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="js/data.js?v=2026-12-02a"></script>
-    <script src="js/app.js?v=2026-12-02a"></script>
+    <script src="js/data.js?v=2026-12-02b"></script>
+    <script src="js/app.js?v=2026-12-02b"></script>
 </body>
 </html>
