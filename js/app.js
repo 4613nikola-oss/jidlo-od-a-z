@@ -1433,8 +1433,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 chyba.textContent = "E-mailů bylo poslední dobou moc. Zkus to prosím za chvíli znovu.";
             } else if (err && err.status >= 500) {
                 chyba.textContent = "E-mail se teď nepodařilo odeslat – chyba je u nás, ne u tebe. Zkus to prosím později.";
+            } else if (navigator.onLine === false) {
+                chyba.textContent = "Kód se nepovedlo poslat – vypadá to, že teď nejde internet.";
             } else {
-                chyba.textContent = "Kód se nepovedlo poslat. Zkontroluj připojení a zkus to znovu.";
+                // internet jde, ale účty neodpovídají (výpadek, uspaný projekt v Supabase)
+                chyba.textContent = "Účty jsou teď chvilku mimo provoz – chyba je u nás. Appka funguje dál i bez účtu, data zůstávají v tomhle zařízení.";
             }
         } finally {
             tlacitko.disabled = false;
